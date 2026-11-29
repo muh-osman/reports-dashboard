@@ -1978,7 +1978,7 @@ export default function PayPurchaseCheck() {
       {/* Payment methods (Tamara/Tabby/Moyasar) */}
       <div className={style.payment_methods_box}>
         {/* Tamara */}
-        {/* {total >= 100 && (
+        {total >= 100 && (
           <Accordion expanded={expanded === "panel1"} onChange={handleChange("panel1")}>
             <AccordionSummary
               aria-controls="panel1d-content"
@@ -2016,7 +2016,7 @@ export default function PayPurchaseCheck() {
               </LoadingButton>
             </AccordionDetails>
           </Accordion>
-        )} */}
+        )}
 
         {/* Tabby */}
         {/* {total >= 100 && (

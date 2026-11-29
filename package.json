@@ -1,7 +1,7 @@
 {
   "name": "cashif-reports-dashboard",
   "homepage": "https://cashif.com/dashboard",
-  "version": "215.216.217",
+  "version": "218.219.220",
   "private": true,
   "dependencies": {
     "@emotion/react": "^11.11.4",

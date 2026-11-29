@@ -206,6 +206,9 @@ export default function Reports() {
   const { mutate: checkIfCardsHaveSummeryReportMutate, data: AllSummaryReportsStatus } = useCheckAllSummaryReportsNumbersApi();
   //
   const { mutate: checkIfCardsHaveVideosMutate, data: AllVideoReportsStatus } = useCheckCardsIfHaveVideosApi();
+
+  const cardHasVideo = (card) =>
+    (Array.isArray(card?.videos) && card.videos.length > 0) || AllVideoReportsStatus?.data?.[card?.cardNumber?.toString()] === true;
   //
 
   const { data: points } = useGetPoinsApi();
@@ -1271,6 +1274,18 @@ export default function Reports() {
                         </Tooltip>
                       )}
 
+                      {cardHasVideo(card) && (
+                        <Tooltip title={t("Reports.video")}>
+                          <VideocamIcon
+                            style={{
+                              position: "absolute",
+                              top: card.includeImage ? 48 : 16,
+                              ...(languageText === "en" ? { right: 16 } : { left: 16 }),
+                            }}
+                          />
+                        </Tooltip>
+                      )}
+
                       {/* Bottom: post-inspection services */}
                       <Box sx={{ p: { xs: 2, sm: 3 }, pt: 0 }} style={{ paddingTop: 0 }}>
                         <Typography sx={{ fontSize: "15px", fontWeight: 700, textAlign: "center", mb: 1.75 }}>
@@ -1300,11 +1315,11 @@ export default function Reports() {
                           )}
 
                           {/* Video */}
-                          {AllVideoReportsStatus?.data?.[card.cardNumber.toString()] === true && (
+                          {cardHasVideo(card) && (
                             <Box sx={{ width: { xs: "calc(50% - 10px)", sm: "calc(25% - 10px)" }, display: "flex", alignItems: "center", justifyContent: "center" }}>
                               <ServiceIconBtn
                                 icon={<VideocamIcon sx={{ fontSize: 20 }} />}
-                                label={t("Reports.video")}
+                                label={t("Reports.viewVideo")}
                                 onClick={() => handleDownloadVideo(card.cardNumber)}
                                 disabled={loadingvideoDownload[card.cardNumber]}
                                 color="teal"
