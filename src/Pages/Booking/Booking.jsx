@@ -476,7 +476,11 @@ export default function Booking() {
       <Box sx={{ minWidth: 120, maxWidth: "400px", margin: "auto" }}>
         {/* Banner */}
         <div className={style.banner} dir="rtl">
-          <Alert sx={{ margin: "0px" }} severity="warning" icon={<WarningIcon sx={languageText === "ar" ? { marginLeft: "12px", marginRight: "-12px" } : {}} />}>
+          <Alert
+            sx={{ margin: "0px" }}
+            severity="warning"
+            icon={<WarningIcon className={style.warningIcon} sx={languageText === "ar" ? { marginLeft: "12px", marginRight: "-12px" } : {}} />}
+          >
             <AlertTitle>تنبيه:</AlertTitle>
             خدمة حجز الموعد متوقفة مؤقتاً، نعتذر عن الإزعاج
           </Alert>
