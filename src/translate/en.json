@@ -690,6 +690,8 @@
     "selectTheBranch": "Select the Branch *",
     "selectABranchOfTheExamination": "Select an examination branch",
     "theExaminationWillBeConductedAtTheSpecifiedBranch": "* The examination will be conducted at the specified branch",
+    "q222BranchLocked": "Discount code Q222 is valid for the Al-Qassim branch only",
+    "q222OnlyForQassim": "Discount code Q222 is valid for the Al-Qassim branch only",
     "redeemeThePoints": "Redeem Points",
     "everyPointEqualOneRyal": "Each point equals one Riyal",
     "discountCode": "Discount Code",

@@ -220,6 +220,30 @@ export default function PayMakdomCheck() {
     if (isCheckDiscountCodeSuccess && CheckDiscountCodeFetchStatus === "idle") {
       try {
         if (discountCodeData?.result === true) {
+          const normalizedDiscountCode = discountCode.trim().toUpperCase();
+          const codeWillBeApplied =
+            discountCodeData?.codeDiscountPercentage === off || discountCodeData?.codeDiscountPercentage > off;
+
+          if (normalizedDiscountCode === "Q222" && codeWillBeApplied) {
+            const branch = selectedBranchRef.current;
+            if (branch && branch !== "القصيم") {
+              if (!discountToastShown.current) {
+                discountToastShown.current = true;
+                toast.warn(t("PayPurchaseCheck.q222OnlyForQassim"));
+              }
+              return;
+            }
+            if (!branch) {
+              setSelectedBranch("القصيم");
+            }
+            if (!discountToastShown.current) {
+              toast.warn(t("PayPurchaseCheck.q222BranchLocked"));
+              if (discountCodeData?.codeDiscountPercentage > off) {
+                discountToastShown.current = true;
+              }
+            }
+          }
+
           if (discountCodeData?.codeDiscountPercentage === off) {
             // the front-end discount disabled so 0 will be send to intrenal system back-end
             setAffiliate(null);
@@ -715,6 +739,7 @@ export default function PayMakdomCheck() {
     const value = e.target.value;
     setSelectedBranch(value);
   };
+  const isQ222BranchLocked = appliedDiscount?.code?.trim().toUpperCase() === "Q222";
   ///////////////////////////////////////// End Branch input /////////////////////////////////////////
 
   ///////////////////////////////////////// Start address input /////////////////////////////////////////
@@ -1430,6 +1455,7 @@ export default function PayMakdomCheck() {
             value={selectedBranch}
             label={t("PayPurchaseCheck.selectTheBranch")}
             onChange={handleBranchChange}
+            disabled={isQ222BranchLocked}
             sx={{
               "& .MuiSelect-icon": {
                 right: languageText === "ar" ? "auto" : "14px",
@@ -1461,8 +1487,15 @@ export default function PayMakdomCheck() {
               </MenuItem>
             ))}
           </Select>
-          <FormHelperText sx={{ margin: 0, marginTop: "3px", textAlign: languageText === "ar" ? "right" : "left", color: "text.secondary" }}>
-            {t("PayPurchaseCheck.theExaminationWillBeConductedAtTheSpecifiedBranch")}
+          <FormHelperText
+            sx={{
+              margin: 0,
+              marginTop: "3px",
+              textAlign: languageText === "ar" ? "right" : "left",
+              color: isQ222BranchLocked ? "warning.main" : "text.secondary",
+            }}
+          >
+            {isQ222BranchLocked ? t("PayPurchaseCheck.q222BranchLocked") : t("PayPurchaseCheck.theExaminationWillBeConductedAtTheSpecifiedBranch")}
           </FormHelperText>
         </FormControl>
 

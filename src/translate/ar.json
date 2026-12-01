@@ -690,6 +690,8 @@
     "selectTheBranch": "اختر الفرع *",
     "selectABranchOfTheExamination": "اختر فرع الفحص",
     "theExaminationWillBeConductedAtTheSpecifiedBranch": "* سيتم إجراء الفحص في الفرع المحدد",
+    "q222BranchLocked": "كود الخصم Q222 صالح لفرع القصيم فقط",
+    "q222OnlyForQassim": "كود الخصم Q222 صالح لفرع القصيم فقط",
     "redeemeThePoints": "استبدال النقاط",
     "everyPointEqualOneRyal": "كل نقطة تساوي ريال واحد",
     "discountCode": "كود الخصم",
