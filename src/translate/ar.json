@@ -260,7 +260,7 @@
 
   "Booking": {
     "confirmDelete": "هل أنت متأكد من حذف الموعد؟",
-    "bookAppointment": "احجز موعد",
+    "bookAppointment": "حجز موعد",
     "branch": "الفرع",
     "pleaseLogInToBookAnAppointment": "يرجى تسجيل الدخول لحجز موعد",
     "loading": "جاري التحميل..",
