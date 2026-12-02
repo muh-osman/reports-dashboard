@@ -482,7 +482,7 @@ export default function Booking() {
             icon={<WarningIcon className={style.warningIcon} sx={languageText === "ar" ? { marginLeft: "12px", marginRight: "-12px" } : {}} />}
           >
             <AlertTitle>تنبيه:</AlertTitle>
-            خدمة حجز الموعد متوقفة مؤقتاً، نعتذر عن الإزعاج
+            خدمة حجز الموعد متوقفة مؤقتاً
           </Alert>
         </div>
 
