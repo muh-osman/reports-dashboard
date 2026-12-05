@@ -30,11 +30,6 @@ import { toast } from "react-toastify";
 import useGetAllCarModelsApi from "../../API/useGetAllCarModelsApi";
 import useGetAllManufacturerApi from "../../API/useGetAllManufacturerApi";
 import useGetPlanDetailsByYearAndModel from "../../API/useGetPlanDetailsByYearAndModel";
-import useGetPassengerServicesPricesApi from "../../API/useGetPassengerServicesPricesApi";
-// Image
-import A from "../../Assets/Images/1.jpg";
-import B from "../../Assets/Images/2.jpg";
-import C from "../../Assets/Images/3.jpg";
 
 const TrueIcon = `<svg fill="#25d366" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><path d="M438.6 105.4c12.5 12.5 12.5 32.8 0 45.3l-256 256c-12.5 12.5-32.8 12.5-45.3 0l-128-128c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0L160 338.7 393.4 105.4c12.5-12.5 32.8-12.5 45.3 0z" /></svg>`;
 const FalseIcon = `<svg class="wrong-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><path d="M342.6 150.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L192 210.7 86.6 105.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L146.7 256 41.4 361.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L192 301.3 297.4 406.6c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L237.3 256 342.6 150.6z"></path></svg>`;
@@ -42,11 +37,8 @@ const ryalIcon = `<svg fill="#174545" xmlns="http://www.w3.org/2000/svg" viewBox
 const redRyalIcon = `<svg width="13" fill="#d32f2f" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1124.14 1256.39"><path d="M699.62,1113.02h0c-20.06,44.48-33.32,92.75-38.4,143.37l424.51-90.24c20.06-44.47,33.31-92.75,38.4-143.37l-424.51,90.24Z" /><path d="M1085.73,895.8c20.06-44.47,33.32-92.75,38.4-143.37l-330.68,70.33v-135.2l292.27-62.11c20.06-44.47,33.32-92.75,38.4-143.37l-330.68,70.27V66.13c-50.67,28.45-95.67,66.32-132.25,110.99v403.35l-132.25,28.11V0c-50.67,28.44-95.67,66.32-132.25,110.99v525.69l-295.91,62.88c-20.06,44.47-33.33,92.75-38.42,143.37l334.33-71.05v170.26l-358.3,76.14c-20.06,44.47-33.32,92.75-38.4,143.37l375.04-79.7c30.53-6.35,56.77-24.4,73.83-49.24l68.78-101.97v-.02c7.14-10.55,11.3-23.27,11.3-36.97v-149.98l132.25-28.11v270.4l424.53-90.28Z" /></svg>`;
 const greenRyalIcon = `<svg width="13" fill="#25d366" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1124.14 1256.39"><path d="M699.62,1113.02h0c-20.06,44.48-33.32,92.75-38.4,143.37l424.51-90.24c20.06-44.47,33.31-92.75,38.4-143.37l-424.51,90.24Z" /><path d="M1085.73,895.8c20.06-44.47,33.32-92.75,38.4-143.37l-330.68,70.33v-135.2l292.27-62.11c20.06-44.47,33.32-92.75,38.4-143.37l-330.68,70.27V66.13c-50.67,28.45-95.67,66.32-132.25,110.99v403.35l-132.25,28.11V0c-50.67,28.44-95.67,66.32-132.25,110.99v525.69l-295.91,62.88c-20.06,44.47-33.33,92.75-38.42,143.37l334.33-71.05v170.26l-358.3,76.14c-20.06,44.47-33.32,92.75-38.4,143.37l375.04-79.7c30.53-6.35,56.77-24.4,73.83-49.24l68.78-101.97v-.02c7.14-10.55,11.3-23.27,11.3-36.97v-149.98l132.25-28.11v270.4l424.53-90.28Z" /></svg>`;
 
-// MERGE: Plans is now a *controlled* component. It no longer reads its own
-// query params or owns `passenger` state — the parent (Prices) owns which
-// service is selected and which car type (for the passenger flow) is picked,
-// and passes them in as props. This lets Prices decide when to scroll.
-const Plans = React.forwardRef(function Plans({ selectedService, passengerCarType, onCarTypeSelect }, ref) {
+// Plans is controlled by Prices, which owns the selected service.
+function Plans({ selectedService }) {
   // مرتاح Modal
   const [openComfortModal, setOpenComfortModal] = React.useState(false);
   const [selectedPlanUrl, setSelectedPlanUrl] = React.useState("");
@@ -79,13 +71,6 @@ const Plans = React.forwardRef(function Plans({ selectedService, passengerCarTyp
   const isFriday = dayjs().day() === 5; // 5 = Friday
   //
   const autoCompleteInputRef = React.useRef(null);
-  // Get Passenger planes Prices
-  const {
-    data: passengerPlanePrices,
-    // fetchStatus: pricesFetchStatus,
-    // isSuccess: isFetchPricesSuccess,
-  } = useGetPassengerServicesPricesApi();
-
   //
   const { t } = useTranslation();
   const [languageText, setLanguageText] = React.useState(i18n.language);
@@ -111,8 +96,6 @@ const Plans = React.forwardRef(function Plans({ selectedService, passengerCarTyp
   const checkit = selectedService === "checkit";
   // فحص المسافر
   const passengerCheck = selectedService === "passengerCheck";
-  // نوع السيارة (سيدان - دفع رباعي - فارهة) — now controlled by the parent
-  const passenger = passengerCarType;
 
   // URL Discount
   const [dis, setDis] = React.useState(sessionStorage.getItem("dis") === "fifty");
@@ -281,6 +264,7 @@ const Plans = React.forwardRef(function Plans({ selectedService, passengerCarTyp
     const full = prices.find((p) => p.serviceId === 8) ?? {};
     const basic = prices.find((p) => p.serviceId === 9) ?? {};
     const engine = prices.find((p) => p.serviceId === 10) ?? {};
+    const passenger = prices.find((p) => p.serviceId === 15) ?? {};
 
     const badge = (record) => {
       if (!record.discount_percent || record.discount_percent === 0) return "content: none;";
@@ -300,6 +284,7 @@ const Plans = React.forwardRef(function Plans({ selectedService, passengerCarTyp
     .full-Plane-catcher::after       { ${badge(full)}      }
     .bascic-catcher::after           { ${badge(basic)}     }
     .engines-catcher::after          { ${badge(engine)}    }
+    .passenger-plans-catcher::after  { ${badge(passenger)} }
   `;
     document.head.appendChild(styleEl);
   }, [prices, languageText]);
@@ -315,68 +300,25 @@ const Plans = React.forwardRef(function Plans({ selectedService, passengerCarTyp
 
   //
   const searchBtn = React.useRef(null);
+  const passengerOverlay = React.useRef(null);
   React.useEffect(() => {
-    if (isFetchPricesSuccess && prices && prices?.length > 0 && prices[0]?.carMarkId === selectedModelId) {
-      overlay.current.style.gridTemplateRows = "1fr";
+    const activeOverlay = passengerCheck ? passengerOverlay.current : overlay.current;
+    const hasMatchingPrices = isFetchPricesSuccess && prices && prices.length > 0 && prices[0]?.carMarkId === selectedModelId;
+
+    if (hasMatchingPrices && activeOverlay) {
+      activeOverlay.style.gridTemplateRows = "1fr";
 
       setTimeout(() => {
-        searchBtn.current.scrollIntoView({
+        searchBtn.current?.scrollIntoView({
           behavior: "smooth",
           block: "start",
           inline: "nearest",
         });
       }, 100);
-    } else {
-      if (overlay.current) {
-        overlay.current.style.gridTemplateRows = "0fr";
-      }
+    } else if (activeOverlay) {
+      activeOverlay.style.gridTemplateRows = "0fr";
     }
-  }, [prices]);
-
-  // Show Passenger Card
-  const passengerOverlay = React.useRef(null);
-  React.useEffect(() => {
-    if (passenger && passengerCheck && passengerOverlay.current) {
-      passengerOverlay.current.style.gridTemplateRows = "1fr";
-    }
-  }, [passenger, passengerCheck]);
-
-  // Let the parent (Prices) scroll straight to this card once it's expanded,
-  // instead of guessing at Plans' internal layout.
-  React.useImperativeHandle(ref, () => ({
-    scrollToPassengerPlan: () => {
-      passengerOverlay.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-    },
-  }));
-
-  // MERGE: car type selection is reported up to the parent (Prices), which
-  // owns the state and decides when to scroll (after a car type is picked).
-  const handleCarTypesChange = (option) => {
-    onCarTypeSelect(option);
-  };
-  const carTypes = [
-    { value: "luxury", label: t("Prices.luxury"), image: C },
-    { value: "suv", label: t("Prices.suv"), image: B },
-    { value: "sedan", label: t("Prices.sedan"), image: A },
-  ];
-
-  React.useEffect(() => {
-    const styleEl = document.createElement("style");
-
-    const discountPercentForPassngerPlans = passengerPlanePrices?.data?.[passenger === "luxury" ? 0 : passenger === "suv" ? 1 : 2]?.discount_percent ?? "0";
-
-    const content = languageText === "ar" ? `خصم ${discountPercentForPassngerPlans}%` : `${discountPercentForPassngerPlans}% Off`;
-
-    styleEl.innerHTML = `
-      .passenger-plans-catcher::after
-      {
-        left: ${languageText === "ar" ? "-50px" : "unset"};
-        right: ${languageText === "ar" ? "unset" : "-50px"};
-        transform: ${languageText === "ar" ? "rotate(315deg)" : "rotate(45deg)"};
-        ${discountPercentForPassngerPlans == 0 ? "content: none;" : `content: "${content}";`}
-      }`;
-    document.head.appendChild(styleEl);
-  }, [languageText, passenger]);
+  }, [prices, passengerCheck, isFetchPricesSuccess, selectedModelId]);
 
   return (
     <div className={style.container}>
@@ -397,94 +339,87 @@ const Plans = React.forwardRef(function Plans({ selectedService, passengerCarTyp
       </Typography>
 
       {/* Select input (car model & year & Search button) */}
-      {!passengerCheck && (
-        <div className={style.box}>
-          <Autocomplete
-            dir={languageText === "ar" ? "rtl" : "ltr"}
-            sx={{ backgroundColor: "#fff" }}
-            disablePortal
-            onChange={(event, newValue) => {
-              handleModelChange(event, newValue);
-              if (autoCompleteInputRef.current) {
-                autoCompleteInputRef.current.blur();
-              }
-            }}
-            options={isSuccess ? models : []}
-            getOptionLabel={(option) => {
-              const manufacturer = AllManufacturer?.find((m) => m.id === option.carManufacturerId);
-              const manufacturerName = languageText === "ar" ? manufacturer?.nameAr : manufacturer?.nameEn;
-              return `${option.nameAr} - ${option.nameEn}${manufacturerName ? ` | ${manufacturerName}` : ""}`;
-            }}
-            renderInput={(params) => <TextField {...params} label={t("Prices.search")} inputRef={autoCompleteInputRef} />}
-            renderOption={(props, option) => {
-              const manufacturer = AllManufacturer?.find((m) => m.id === option.carManufacturerId);
-              const manufacturerName = languageText === "ar" ? manufacturer?.nameAr : manufacturer?.nameEn;
-
-              return (
-                <li dir={languageText === "ar" ? "rtl" : "ltr"} {...props} key={option.id}>
-                  <span>
-                    {option.nameAr} - {option.nameEn}
-                  </span>
-                  {manufacturerName && <span style={{ marginRight: 8, marginLeft: 8, color: "#888", fontSize: "0.85em" }}>| {manufacturerName}</span>}
-                </li>
-              );
-            }}
-            filterOptions={(options, { inputValue }) => {
-              const lower = inputValue.toLowerCase();
-              return options.filter((option) => {
-                const manufacturer = AllManufacturer?.find((m) => m.id === option.carManufacturerId);
-                return (
-                  option.nameAr?.includes(inputValue) ||
-                  option.nameEn?.toLowerCase().includes(lower) ||
-                  manufacturer?.nameAr?.includes(inputValue) ||
-                  manufacturer?.nameEn?.toLowerCase().includes(lower)
-                );
-              });
-            }}
-            noOptionsText={
-              isSuccess ? (
-                <div dir={languageText === "ar" ? "rtl" : "ltr"} style={{ padding: "8px 16px", textAlign: "center" }}>
-                  <a
-                    href="https://wa.me/966920019948?text=استعلام عن موديل غير موجود"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    style={{ color: "#0b6bcb", textDecoration: "none" }}
-                  >
-                    {t("Prices.CarModelNotAvailableContactUs")}
-                  </a>
-                </div>
-              ) : (
-                <div dir={languageText === "ar" ? "rtl" : "ltr"} style={{ padding: "8px 16px", textAlign: "center" }}>
-                  {t("Prices.loading")}
-                </div>
-              )
+      <div className={style.box}>
+        <Autocomplete
+          dir={languageText === "ar" ? "rtl" : "ltr"}
+          sx={{ backgroundColor: "#fff" }}
+          disablePortal
+          onChange={(event, newValue) => {
+            handleModelChange(event, newValue);
+            if (autoCompleteInputRef.current) {
+              autoCompleteInputRef.current.blur();
             }
-          />
+          }}
+          options={isSuccess ? models : []}
+          getOptionLabel={(option) => {
+            const manufacturer = AllManufacturer?.find((m) => m.id === option.carManufacturerId);
+            const manufacturerName = languageText === "ar" ? manufacturer?.nameAr : manufacturer?.nameEn;
+            return `${option.nameAr} - ${option.nameEn}${manufacturerName ? ` | ${manufacturerName}` : ""}`;
+          }}
+          renderInput={(params) => <TextField {...params} label={t("Prices.search")} inputRef={autoCompleteInputRef} />}
+          renderOption={(props, option) => {
+            const manufacturer = AllManufacturer?.find((m) => m.id === option.carManufacturerId);
+            const manufacturerName = languageText === "ar" ? manufacturer?.nameAr : manufacturer?.nameEn;
 
-          <Box sx={{ width: "100%", margin: "auto", marginTop: "28px" }}>
-            <FormControl fullWidth>
-              <InputLabel>{t("Prices.yearOfManufacture")}</InputLabel>
-              <Select value={selectedYear} label={t("Prices.yearOfManufacture")} onChange={(e) => setSelectedYear(e.target.value)} sx={{ backgroundColor: "#fff" }}>
-                {Array.from({ length: 29 }, (_, i) => {
-                  const year = 2027 - i;
-                  return (
-                    <MenuItem key={year} value={year}>
-                      {year === 1999 ? t("Prices.older") : year}
-                    </MenuItem>
-                  );
-                })}
-              </Select>
-            </FormControl>
-          </Box>
+            return (
+              <li dir={languageText === "ar" ? "rtl" : "ltr"} {...props} key={option.id}>
+                <span>
+                  {option.nameAr} - {option.nameEn}
+                </span>
+                {manufacturerName && <span style={{ marginRight: 8, marginLeft: 8, color: "#888", fontSize: "0.85em" }}>| {manufacturerName}</span>}
+              </li>
+            );
+          }}
+          filterOptions={(options, { inputValue }) => {
+            const lower = inputValue.toLowerCase();
+            return options.filter((option) => {
+              const manufacturer = AllManufacturer?.find((m) => m.id === option.carManufacturerId);
+              return (
+                option.nameAr?.includes(inputValue) ||
+                option.nameEn?.toLowerCase().includes(lower) ||
+                manufacturer?.nameAr?.includes(inputValue) ||
+                manufacturer?.nameEn?.toLowerCase().includes(lower)
+              );
+            });
+          }}
+          noOptionsText={
+            isSuccess ? (
+              <div dir={languageText === "ar" ? "rtl" : "ltr"} style={{ padding: "8px 16px", textAlign: "center" }}>
+                <a href="https://wa.me/966920019948?text=استعلام عن موديل غير موجود" target="_blank" rel="noopener noreferrer" style={{ color: "#0b6bcb", textDecoration: "none" }}>
+                  {t("Prices.CarModelNotAvailableContactUs")}
+                </a>
+              </div>
+            ) : (
+              <div dir={languageText === "ar" ? "rtl" : "ltr"} style={{ padding: "8px 16px", textAlign: "center" }}>
+                {t("Prices.loading")}
+              </div>
+            )
+          }
+        />
 
-          {/* زر البحث */}
-          <Box ref={searchBtn} sx={{ marginTop: "32px", textAlign: "center" }}>
-            <IconButton size="large" onClick={handleSubmit} disabled={pricesFetchStatus === "fetching"} className={style.search_btn}>
-              {pricesFetchStatus === "fetching" ? <CircularProgress size={46} /> : <SearchIcon sx={{ fontSize: "46px", color: "#174545" }} />}
-            </IconButton>
-          </Box>
-        </div>
-      )}
+        <Box sx={{ width: "100%", margin: "auto", marginTop: "28px" }}>
+          <FormControl fullWidth>
+            <InputLabel>{t("Prices.yearOfManufacture")}</InputLabel>
+            <Select value={selectedYear} label={t("Prices.yearOfManufacture")} onChange={(e) => setSelectedYear(e.target.value)} sx={{ backgroundColor: "#fff" }}>
+              {Array.from({ length: 29 }, (_, i) => {
+                const year = 2027 - i;
+                return (
+                  <MenuItem key={year} value={year}>
+                    {year === 1999 ? t("Prices.older") : year}
+                  </MenuItem>
+                );
+              })}
+            </Select>
+          </FormControl>
+        </Box>
+
+        {/* زر البحث */}
+        <Box ref={searchBtn} sx={{ marginTop: "32px", textAlign: "center" }}>
+          <IconButton size="large" onClick={handleSubmit} disabled={pricesFetchStatus === "fetching"} className={style.search_btn}>
+            {pricesFetchStatus === "fetching" ? <CircularProgress size={46} /> : <SearchIcon sx={{ fontSize: "46px", color: "#174545" }} />}
+          </IconButton>
+        </Box>
+      </div>
 
       {/* Plans */}
       {!passengerCheck && (
@@ -551,7 +486,7 @@ const Plans = React.forwardRef(function Plans({ selectedService, passengerCarTyp
                                 selectedYear >= 2017 ? 2 : 1
                               }&car_model_id=${selectedModelId}&price_id=10&full_year=${selectedYear}${dis ? "&dis=fifty" : ""}&off=${
                                 prices?.find((p) => p.serviceId === 10)?.discount_percent ?? "0"
-                              }`
+                              }`,
                             );
                           }}
                         >
@@ -618,7 +553,7 @@ const Plans = React.forwardRef(function Plans({ selectedService, passengerCarTyp
                                 selectedYear >= 2017 ? 2 : 1
                               }&car_model_id=${selectedModelId}&price_id=9&full_year=${selectedYear}${dis ? "&dis=fifty" : ""}&off=${
                                 prices?.find((p) => p.serviceId === 9)?.discount_percent ?? "0"
-                              }`
+                              }`,
                             );
                           }}
                         >
@@ -685,7 +620,7 @@ const Plans = React.forwardRef(function Plans({ selectedService, passengerCarTyp
                                 languageText === "ar" ? "شامل" : "Full-Inspection"
                               }&year_id=${selectedYear >= 2017 ? 2 : 1}&car_model_id=${selectedModelId}&price_id=8&full_year=${selectedYear}${dis ? "&dis=fifty" : ""}&off=${
                                 prices?.find((p) => p.serviceId === 8)?.discount_percent ?? "0"
-                              }`
+                              }`,
                             );
                           }}
                         >
@@ -701,23 +636,6 @@ const Plans = React.forwardRef(function Plans({ selectedService, passengerCarTyp
         </Box>
       )}
 
-      {/* فحص المسافر الاختيارات */}
-      {passengerCheck && (
-        <Box className={style.label_box} sx={{ marginTop: "32px" }}>
-          {carTypes.map((option) => (
-            <label key={option.value} dir="rtl">
-              <div className={style.image_box} onClick={() => handleCarTypesChange(option.value)}>
-                <img src={option.image} alt={`Option ${option.value}`} />
-              </div>
-              <div className={style.label_text_box}>
-                <input type="radio" name="options" value={option.value} checked={passenger === option.value} onChange={() => handleCarTypesChange(option.value)} required />
-                {option.label}
-              </div>
-            </label>
-          ))}
-        </Box>
-      )}
-
       {/* فحص المسافر الخطط */}
       {passengerCheck && (
         <Box dir={languageText === "ar" ? "rtl" : "ltr"}>
@@ -727,66 +645,55 @@ const Plans = React.forwardRef(function Plans({ selectedService, passengerCarTyp
                 <h2>{t("Prices.chooseThePackage")}</h2>
               </div>
               <div className="plane-box">
-                {/* سيدان - دفع رباعي - فارهة */}
-                <div className="col plane eng-pane dis rounded-3 shadow-sm passenger-plans-catcher">
-                  <div className="card mb-4 card-price eng">
-                    <div className="card-header py-3">
-                      <h4 className="my-0 fw-normal">
-                        {passenger && passenger === "sedan" && t("Prices.sedan")}
-                        {passenger && passenger === "suv" && t("Prices.suv")}
-                        {passenger && passenger === "luxury" && t("Prices.luxury")}
-                      </h4>
-                    </div>
+                {passengerPrice !== 0 && (
+                  <div className="col plane eng-pane dis rounded-3 shadow-sm passenger-plans-catcher">
+                    <div className="card mb-4 card-price eng">
+                      <div className="card-header py-3">
+                        <h4 className="my-0 fw-normal">{t("Prices.travelerCheck")}</h4>
+                      </div>
 
-                    <div className="card-body">
-                      <h1 dir="rtl" id="engain-price" className="card-title pricing-card-title">
-                        {passenger && passenger === "sedan" && Math.floor(passengerPlanePrices?.data[2]?.price || 0)}
-                        {passenger && passenger === "suv" && Math.floor(passengerPlanePrices?.data[1]?.price || 0)}
-                        {passenger && passenger === "luxury" && Math.floor(passengerPlanePrices?.data[0]?.price || 0)}
-                        <span dangerouslySetInnerHTML={{ __html: ryalIcon }} />
-                      </h1>
+                      <div className="card-body">
+                        <h1 dir="rtl" className="card-title pricing-card-title">
+                          {passengerPrice}
+                          <span dangerouslySetInnerHTML={{ __html: ryalIcon }} />
+                        </h1>
 
-                      {passengerPlanePrices?.data?.[passenger === "luxury" ? 0 : passenger === "suv" ? 1 : 2]?.discount_percent != 0 && (
-                        <h3 dir="rtl" style={{ marginTop: "-20px", marginBottom: "12px", fontSize: 16, color: "#d32f2f", textAlign: "center" }}>
-                          <span style={{ textDecoration: "line-through" }}>
-                            {Math.floor(passengerPlanePrices?.data?.[passenger === "luxury" ? 0 : passenger === "suv" ? 1 : 2]?.original_price || 0)}
-                          </span>{" "}
-                          <span>
-                            <span dangerouslySetInnerHTML={{ __html: redRyalIcon }} />
-                          </span>
-                          <span
-                            dir="rtl"
-                            style={{ textDecoration: "none", color: "#25d366", backgroundColor: "#dff1d9", marginRight: 6, padding: "0 5px", borderRadius: 2, fontSize: 16 }}
-                          >
-                            {t("Prices.save")} {Math.floor(passengerPlanePrices?.data?.[passenger === "luxury" ? 0 : passenger === "suv" ? 1 : 2]?.you_save || 0)}{" "}
-                            <span dangerouslySetInnerHTML={{ __html: greenRyalIcon }} />
-                          </span>
-                        </h3>
-                      )}
+                        {savePassengerPrice > 0 && (
+                          <h3 dir="rtl" style={{ marginTop: "-20px", marginBottom: "12px", fontSize: 16, color: "#d32f2f", textAlign: "center" }}>
+                            <span style={{ textDecoration: "line-through" }}>{oldPricePassenger}</span> <span dangerouslySetInnerHTML={{ __html: redRyalIcon }} />
+                            <span
+                              dir="rtl"
+                              style={{ textDecoration: "none", color: "#25d366", backgroundColor: "#dff1d9", marginRight: 6, padding: "0 5px", borderRadius: 2, fontSize: 16 }}
+                            >
+                              {t("Prices.save")} {savePassengerPrice} <span dangerouslySetInnerHTML={{ __html: greenRyalIcon }} />
+                            </span>
+                          </h3>
+                        )}
 
-                      <h5>{t("Prices.includesExamination")}:</h5>
-                      <ul className="list-unstyled mt-3 mb-4">
-                        {PassengerchecklistItems.map((item, index) => (
-                          <PassengerChecklistItem key={index} checked={true} text={item.text} tooltip={item.tooltip} />
-                        ))}
-                      </ul>
+                        <h5>{t("Prices.includesExamination")}:</h5>
+                        <ul className="list-unstyled mt-3 mb-4">
+                          {PassengerchecklistItems.map((item, index) => (
+                            <PassengerChecklistItem key={index} checked={true} text={item.text} tooltip={item.tooltip} />
+                          ))}
+                        </ul>
 
-                      {passengerPlanePrices && (
                         <a
                           aria-label="Ask now Button"
                           id="plane-one"
                           className="ask-now"
                           rel="noopener noreferrer"
-                          href={`${process.env.PUBLIC_URL}/pay/passenger-check/?plan=passenger&year_id=1&car_model_id=9&price_id=2${dis ? "&dis=fifty" : ""}${
-                            passenger ? `&passenger=${passenger}` : ""
-                          }&off=${passengerPlanePrices?.data[passenger === "luxury" ? 0 : passenger === "suv" ? 1 : 2]?.discount_percent || "0"}`}
+                          href={`${process.env.PUBLIC_URL}/pay/passenger-check/?plan=passenger&year_id=${
+                            selectedYear >= 2017 ? 2 : 1
+                          }&car_model_id=${selectedModelId}&price_id=15&full_year=${selectedYear}${dis ? "&dis=fifty" : ""}&off=${
+                            prices?.find((p) => p.serviceId === 15)?.discount_percent ?? "0"
+                          }`}
                         >
                           {t("Prices.orderNow")}
                         </a>
-                      )}
+                      </div>
                     </div>
                   </div>
-                </div>
+                )}
               </div>
             </div>
           </div>
@@ -831,6 +738,6 @@ const Plans = React.forwardRef(function Plans({ selectedService, passengerCarTyp
       </Modal>
     </div>
   );
-});
+}
 
 export default Plans;

@@ -6,8 +6,6 @@ import Typography from "@mui/material/Typography";
 // Lang
 import i18n from "../../i18n";
 import { useTranslation } from "react-i18next";
-// API
-import useGetPassengerServicesPricesApi from "../../API/useGetPassengerServicesPricesApi";
 // MERGE: Plans is now rendered inline as a child of this page instead of
 // living on its own route.
 import Plans from "../Plans/Plans";
@@ -75,10 +73,6 @@ function ServiceDetails({ expanded, onToggle, languageText, children }) {
 }
 
 export default function Prices() {
-  // Get Passenger planes Prices
-  const { data: passengerPlanePrices } = useGetPassengerServicesPricesApi();
-
-  //
   React.useEffect(() => {
     // Scroll to the top of the page
     window.scrollTo(0, 0);
@@ -116,8 +110,6 @@ export default function Prices() {
   };
 
   const [selectedService, setSelectedService] = React.useState(() => getServiceFromSearch(location.search));
-  // نوع السيارة المختار في تدفق "فحص المسافر" (سيدان - دفع رباعي - فارهة)
-  const [passengerCarType, setPassengerCarType] = React.useState(null);
 
   // NEW: tracks whether each service card's description list is expanded.
   const [expandedCards, setExpandedCards] = React.useState({
@@ -150,35 +142,7 @@ export default function Prices() {
 
   const handleSelectService = (service) => {
     setSelectedService(service);
-    // Reset any previously chosen car type when switching away from/into
-    // the passenger flow, so a stale selection doesn't linger.
-    setPassengerCarType(null);
-
-    // Scroll to the Plans section for every service, including "فحص المسافر"
-    // (the car-type picker itself lives inside Plans, so scrolling now takes
-    // the user straight to it).
     scrollToPlans();
-  };
-
-  // Imperative handle exposed by Plans, used to scroll straight to the
-  // passenger price card once it's actually expanded (see below).
-  const plansApiRef = React.useRef(null);
-
-  // Called by Plans once the user picks a car type in the passenger flow.
-  // The resulting price card is revealed by a CSS grid-template-rows
-  // transition (0fr -> 1fr), so scrolling to it right away (before that
-  // transition has run) targets a still-collapsed element and effectively
-  // does nothing — which is why it took a second click to "catch up".
-  // Waiting for the transition to finish before scrolling fixes that.
-  const handleCarTypeSelect = (carType) => {
-    setPassengerCarType(carType);
-    setTimeout(() => {
-      if (plansApiRef.current?.scrollToPassengerPlan) {
-        plansApiRef.current.scrollToPassengerPlan();
-      } else {
-        scrollToPlans();
-      }
-    }, 150);
   };
 
   const handleClickOnPurchaseInspectionButton = () => handleSelectService(SERVICES.PURCHASE);
@@ -349,7 +313,7 @@ export default function Prices() {
 
       {/* MERGE: Plans embedded inline, scroll target lives on this wrapper */}
       <div ref={plansRef}>
-        <Plans ref={plansApiRef} selectedService={selectedService} passengerCarType={passengerCarType} onCarTypeSelect={handleCarTypeSelect} />
+        <Plans selectedService={selectedService} />
       </div>
     </div>
   );

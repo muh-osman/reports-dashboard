@@ -25,7 +25,7 @@ import tabbyLogo from "../../Assets/Images/tabby.png";
 // API
 import useGetPoinsApi from "../../API/useGetPoinsApi";
 import useCheckDiscountCodeApi from "../../API/useCheckDiscountCodeApi";
-import useGetPassengerServicesPricesApi from "../../API/useGetPassengerServicesPricesApi";
+import useGetPlanDetailsByYearAndModel from "../../API/useGetPlanDetailsByYearAndModel";
 // Cookies
 import { useCookies } from "react-cookie";
 //
@@ -76,23 +76,29 @@ const CurrencyIcon = ({ fill = "#000000de", ...props }) => {
 };
 
 export default function PayPassengerCheck() {
-  // Get Passenger planes Prices
-  const { data: passengerPlanePrices, fetchStatus: pricesFetchStatus, isSuccess: isFetchPricesSuccess } = useGetPassengerServicesPricesApi();
+  const searchParams = new URLSearchParams(window.location.search);
+  const modelId = searchParams.get("car_model_id");
+  const year = searchParams.get("full_year");
+  const yearId = searchParams.get("year_id");
+  const priceId = searchParams.get("price_id");
+  const serviceId = parseInt(priceId, 10) || 15;
+
+  const { data: prices, fetchStatus: pricesFetchStatus, isSuccess: isFetchPricesSuccess, error: pricesError } = useGetPlanDetailsByYearAndModel(modelId, year, true);
   ///////////////////////////////////////// Start overlay /////////////////////////////////////////
   const [showOverlay, setShowOverlay] = useState(true);
   const [overlayMessage, setOverlayMessage] = useState("");
   useLayoutEffect(() => {
-    if (pricesFetchStatus === "fetching") {
-      setShowOverlay(true);
-      setOverlayMessage("");
-    } else if (isFetchPricesSuccess) {
+    if (isFetchPricesSuccess) {
       setShowOverlay(false);
       setOverlayMessage("");
-    } else {
+    } else if (pricesError) {
       setShowOverlay(true);
       setOverlayMessage("خطأ في الشبكة");
+    } else {
+      setShowOverlay(true);
+      setOverlayMessage("");
     }
-  }, [pricesFetchStatus, isFetchPricesSuccess]);
+  }, [pricesFetchStatus, isFetchPricesSuccess, pricesError]);
   ///////////////////////////////////////// End overlay /////////////////////////////////////////
 
   ///////////////////////////////////////// Start Utils /////////////////////////////////////////
@@ -132,22 +138,11 @@ export default function PayPassengerCheck() {
   };
   ///////////////////////////////////////// End Utils /////////////////////////////////////////
 
-  ///////////////////////////////////////// Start Get params from URL /////////////////////////////////////////
-  const searchParams = new URLSearchParams(window.location.search);
-  // const modelId = searchParams.get("car_model_id");
-  const year = searchParams.get("full_year");
-  const yearId = searchParams.get("year_id");
-  const priceId = searchParams.get("price_id");
-  const comfortService = searchParams.get("comfort_service");
-  const affiliate = searchParams.get("affiliate");
-  const carType = searchParams.get("passenger");
-  const offUrl = searchParams.get("off");
-  ///////////////////////////////////////// End Get params from URL /////////////////////////////////////////
-
   // Fixed data value
   const [plan, setPlan] = useState("المسافر");
-  const [model, setModel] = useState(carType === "sedan" ? "سيدان" : carType === "suv" ? "دفع رباعي" : "فارهة");
+  const [model, setModel] = useState("");
   const [off, setOff] = useState(0);
+  const [affiliate, setAffiliate] = useState(null);
   // Changed data value
   const [checkedAdditionalServices, setCheckedAdditionalServices] = useState([]);
   const checkedAdditionalServicesRef = useRef(checkedAdditionalServices);
@@ -233,6 +228,7 @@ export default function PayPassengerCheck() {
           }
 
           if (discountCodeData?.codeDiscountPercentage === off) {
+            setAffiliate(null);
             // Calculate discount amount only on base price
             const discountAmount = basePrice * (discountCodeData?.codeDiscountPercentage / 100);
             setAppliedDiscount({
@@ -249,6 +245,8 @@ export default function PayPassengerCheck() {
             return;
           }
           if (discountCodeData?.codeDiscountPercentage < off) {
+            const priceObj = prices?.find((p) => p.serviceId === serviceId);
+            setAffiliate(priceObj?.you_save ? priceObj.you_save.toString() : null);
             // Do NOT
             // setAppliedDiscount({
             //   code: discountCode,
@@ -264,6 +262,7 @@ export default function PayPassengerCheck() {
             return;
           }
           if (discountCodeData?.codeDiscountPercentage > off) {
+            setAffiliate(null);
             // Calculate discount amount only on base price
             const discountAmount = basePrice * (discountCodeData?.codeDiscountPercentage / 100);
             setAppliedDiscount({
@@ -356,56 +355,55 @@ export default function PayPassengerCheck() {
   ///////////////////////////////////////// End redeem points /////////////////////////////////////////
 
   ///////////////////////////////////////// Start logic that updata the total /////////////////////////////////////////
-  const [airBagCheckPrice, setAirBagCheckPrice] = useState(carType === "sedan" ? 100 : carType === "suv" ? 150 : 200);
+  const AIRBAG_SERVICE_ID = 22;
+  const airBagCheckPrice = Math.floor(Number(prices?.find((p) => p.serviceId === AIRBAG_SERVICE_ID)?.price) || 0);
   const [isAirBagCheckChecked, setIsAirBagCheckChecked] = useState(false);
-  useEffect(() => {
-    // Only calculate if we have all the required data
-    if (isFetchPricesSuccess && passengerPlanePrices?.data?.length > 0 && carType) {
-      const priceObj = carType === "sedan" ? passengerPlanePrices?.data[2] : carType === "suv" ? passengerPlanePrices?.data[1] : passengerPlanePrices?.data[0];
-      // const priceObj = carType === "sedan" ? 100 : carType === "suv" ? 150 : 200;
 
-      // console.log(priceObj);
+  useEffect(() => {
+    if (!isFetchPricesSuccess || !prices?.length) return;
+    const priceObj = prices.find((p) => p.serviceId === serviceId);
+    setAffiliate(priceObj?.you_save ? priceObj.you_save.toString() : null);
+  }, [prices, isFetchPricesSuccess, serviceId]);
+
+  useEffect(() => {
+    if (isFetchPricesSuccess && prices && prices.length > 0 && serviceId) {
+      const priceObj = prices.find((p) => p.serviceId === serviceId);
 
       if (priceObj) {
+        setPlan(priceObj.serviceAr || "المسافر");
+        setModel(priceObj.carMarkAr || "");
+        const discountPercent = Number(priceObj.discount_percent) || 0;
+        setOff(discountPercent);
+
         const calculatedBasePrice = Number(priceObj.price) || 0;
         setBasePrice(calculatedBasePrice);
-        setOff(+priceObj.discount_percent);
 
-        // Calculate total with discount applied only to base price
         let calculatedTotal = calculatedBasePrice;
 
-        // Apply discount to base price if exists
         if (!!appliedDiscount?.amount) {
-          setBasePrice(calculatedBasePrice / (1 - +off / 100));
-          calculatedTotal = calculatedBasePrice / (1 - +off / 100) - appliedDiscount?.amount;
+          setBasePrice(calculatedBasePrice / (1 - discountPercent / 100));
+          calculatedTotal = calculatedBasePrice / (1 - discountPercent / 100) - appliedDiscount.amount;
         }
 
-        // Update checkedAdditionalServices based on isAirBagCheckChecked
         setCheckedAdditionalServices((prev) => {
           const hasAirBagCheck = prev.includes("فحص الإيرباق");
-
-          if (isAirBagCheckChecked && !hasAirBagCheck) {
-            // Add "فحص الإيرباق" if checked and not already in array
+          if (isAirBagCheckChecked && airBagCheckPrice > 0 && !hasAirBagCheck) {
             return [...prev, "فحص الإيرباق"];
-          } else if (!isAirBagCheckChecked && hasAirBagCheck) {
-            // Remove "فحص الإيرباق" if unchecked and present in array
+          }
+          if ((!isAirBagCheckChecked || airBagCheckPrice === 0) && hasAirBagCheck) {
             return prev.filter((item) => item !== "فحص الإيرباق");
           }
-          // Return unchanged if no change needed
           return prev;
         });
 
-        // Add AirBag Check price if checked
-        if (isAirBagCheckChecked) {
+        if (isAirBagCheckChecked && airBagCheckPrice > 0) {
           calculatedTotal += airBagCheckPrice;
         }
 
-        // Apply points discount
         if (appliedPoints) {
           calculatedTotal -= appliedPoints;
         }
 
-        console.log("Setting total to:", Math.trunc(calculatedTotal));
         if (calculatedTotal < 10) {
           alert("الحد الأدنى للطلب 10 ريال");
           window.location.reload();
@@ -414,16 +412,14 @@ export default function PayPassengerCheck() {
 
         setTotal(Math.trunc(calculatedTotal));
       } else {
-        console.log("Price object not found for priceId:", priceId);
         setBasePrice(0);
         setTotal(0);
       }
     } else {
-      // Set to 0 if we don't have the data yet
       setBasePrice(0);
       setTotal(0);
     }
-  }, [isAirBagCheckChecked, appliedDiscount, appliedPoints, airBagCheckPrice, carType, passengerPlanePrices, isFetchPricesSuccess]);
+  }, [appliedDiscount, appliedPoints, prices, isFetchPricesSuccess, serviceId, isAirBagCheckChecked, airBagCheckPrice]);
 
   // Update the display to show discount amount based only on base price
   const discountAmount = appliedDiscount ? Math.trunc(basePrice * (appliedDiscount?.value / 100)) : 0;
@@ -657,7 +653,6 @@ export default function PayPassengerCheck() {
   ///////////////////////////////////////// End Branch input /////////////////////////////////////////
 
   ///////////////////////////////////////// Start address input /////////////////////////////////////////
-  const isMertahServiceChecked = comfortService === "yes";
   const [address, setAddress] = useState("");
   const [addressError, setAddressError] = useState(false);
   const [cityQuery, setCityQuery] = useState("");
@@ -674,12 +669,6 @@ export default function PayPassengerCheck() {
   // After selection (and not focused): show only the confirmed chip with checkmark.
   const citySuggestions = selectedCity && !isCityInputFocused ? [selectedCity] : filteredCities;
   const showCitySuggestions = (selectedCity && !isCityInputFocused) || hasCityQuery;
-
-  // Handle free-text address change (Mertah)
-  const handleAddressChange = (e) => {
-    const value = e.target.value;
-    setAddress(value);
-  };
 
   // Handle city search typing
   const handleCityQueryChange = (e) => {
@@ -708,22 +697,12 @@ export default function PayPassengerCheck() {
     const currentAddress = addressRef.current || "";
 
     if (!currentAddress.trim()) {
-      if (isMertahServiceChecked) {
-        toast.warn("يرجى ادخال بيانات العنوان");
-      } else {
-        toast.warn("يرجى ادخال بيانات المدينة");
-      }
+      toast.warn("يرجى ادخال بيانات المدينة");
       setAddressError(true);
       return;
     }
 
-    if (isMertahServiceChecked) {
-      if (currentAddress.trim().length < 3) {
-        toast.warn("يرجى ادخال بيانات صحيحة");
-        setAddressError(true);
-        return;
-      }
-    } else if (!findKsaCityByName(currentAddress)) {
+    if (!findKsaCityByName(currentAddress)) {
       toast.warn(languageText === "ar" ? "يرجى اختيار مدينة من القائمة" : "Please select a city from the list");
       setAddressError(true);
       return;
@@ -752,20 +731,11 @@ export default function PayPassengerCheck() {
       toast.warn("حقل الفرع مطلوب!");
       return;
     }
-    if (comfortService === "yes" && !addressRef.current) {
-      toast.warn("حقل العنوان مطلوب!");
-      return;
-    }
-    // Check if user accept Mertah terms
-    // if (comfortService === "yes" && !acceptMertahTermsRef.current) {
-    //   toast.warn("يرجى الموافقة على شروط خدمة مرتاح");
-    //   return;
-    // }
     if (!addressRef.current) {
       toast.warn("حقل المدينة مطلوب!");
       return;
     }
-    if (comfortService !== "yes" && !findKsaCityByName(addressRef.current)) {
+    if (!findKsaCityByName(addressRef.current)) {
       toast.warn("يرجى اختيار مدينة من القائمة");
       setAddressError(true);
       return;
@@ -908,20 +878,11 @@ export default function PayPassengerCheck() {
       toast.warn("حقل الفرع مطلوب!");
       return;
     }
-    if (comfortService === "yes" && !addressRef.current) {
-      toast.warn("حقل العنوان مطلوب!");
-      return;
-    }
-    // Check if user accept Mertah terms
-    // if (comfortService === "yes" && !acceptMertahTermsRef.current) {
-    //   toast.warn("يرجى الموافقة على شروط خدمة مرتاح");
-    //   return;
-    // }
     if (!addressRef.current) {
       toast.warn("حقل المدينة مطلوب!");
       return;
     }
-    if (comfortService !== "yes" && !findKsaCityByName(addressRef.current)) {
+    if (!findKsaCityByName(addressRef.current)) {
       toast.warn("يرجى اختيار مدينة من القائمة");
       setAddressError(true);
       return;
@@ -1090,7 +1051,7 @@ export default function PayPassengerCheck() {
   ///////////////////////////////////////// Start Moyasar /////////////////////////////////////////
   const isMoyasarFormInit = useRef(false);
   useEffect(() => {
-    if (isFetchPricesSuccess && carType && window.Moyasar && total > 0) {
+    if (isFetchPricesSuccess && prices?.length > 0 && window.Moyasar && total > 0) {
       // If form is already initialized, just update the amount
       if (isMoyasarFormInit.current) {
         window.Moyasar.setAmount(total * 100);
@@ -1187,21 +1148,11 @@ export default function PayPassengerCheck() {
             return false;
           }
 
-          if (comfortService === "yes" && !addressRef.current) {
-            toast.warn("حقل العنوان مطلوب!");
-            return false;
-          }
-
-          // Check if user accept Mertah terms
-          // if (comfortService === "yes" && !acceptMertahTermsRef.current) {
-          //   toast.warn("يرجى الموافقة على شروط خدمة مرتاح");
-          //   return false;
-          // }
           if (!addressRef.current) {
             toast.warn("حقل المدينة مطلوب!");
             return false;
           }
-          if (comfortService !== "yes" && !findKsaCityByName(addressRef.current)) {
+          if (!findKsaCityByName(addressRef.current)) {
             toast.warn("يرجى اختيار مدينة من القائمة");
             setAddressError(true);
             return false;
@@ -1232,7 +1183,7 @@ export default function PayPassengerCheck() {
         },
       });
     }
-  }, [isFetchPricesSuccess, carType, total, isAirBagCheckChecked, languageText]);
+  }, [isFetchPricesSuccess, prices, total, languageText, affiliate, model, plan, isAirBagCheckChecked]);
   ///////////////////////////////////////// End Moyasar /////////////////////////////////////////
 
   return (
@@ -1453,37 +1404,7 @@ export default function PayPassengerCheck() {
         )}
 
         {/* Address(City) */}
-        {isMertahServiceChecked ? (
-          <FormControl fullWidth>
-            <InputLabel className={languageText === "ar" ? "custom-label-rtl" : ""} htmlFor="user-address">
-              {t("PayPurchaseCheck.address")}
-            </InputLabel>
-            <OutlinedInput
-              id="user-address"
-              label={t("PayPurchaseCheck.address")}
-              value={address}
-              onChange={handleAddressChange}
-              onBlur={handleAddressBlur}
-              error={!!addressError}
-              inputProps={{
-                maxLength: 200,
-              }}
-              required
-            />
-
-            <FormHelperText
-              sx={{
-                margin: 0,
-                marginTop: "3px",
-                textAlign: languageText === "ar" ? "right" : "left",
-                color: "text.secondary",
-              }}
-            >
-              {t("PayPurchaseCheck.addressHelperText")}
-            </FormHelperText>
-          </FormControl>
-        ) : (
-          <FormControl fullWidth>
+        <FormControl fullWidth>
             <InputLabel className={languageText === "ar" ? "custom-label-rtl" : ""} htmlFor="user-address">
               {t("PayPurchaseCheck.addressCity")}
             </InputLabel>
@@ -1578,8 +1499,7 @@ export default function PayPassengerCheck() {
             >
               {t("PayPurchaseCheck.addressHelperTextCity")}
             </FormHelperText>
-          </FormControl>
-        )}
+        </FormControl>
       </div>
 
       {/* Redeem/Discount Box */}
@@ -1699,42 +1619,42 @@ export default function PayPassengerCheck() {
             </p>
           </div>
 
-          {/* فحص الإيرباق */}
-          <div>
-            <FormControlLabel
-              control={
-                <Checkbox
-                  checked={isAirBagCheckChecked}
-                  onChange={(e) => setIsAirBagCheckChecked(e.target.checked)}
-                  sx={{
-                    color: "primary.main",
-                    padding: 0,
-                    "&.Mui-checked": {
+          {airBagCheckPrice > 0 && (
+            <div>
+              <FormControlLabel
+                control={
+                  <Checkbox
+                    checked={isAirBagCheckChecked}
+                    onChange={(e) => setIsAirBagCheckChecked(e.target.checked)}
+                    sx={{
                       color: "primary.main",
-                    },
-                    // For RTL/LTR support
-                    ...(languageText === "ar" && {
-                      marginLeft: "8px",
-                      marginRight: "0",
-                    }),
-                    ...(languageText === "en" && {
-                      marginRight: "8px",
-                      marginLeft: "0",
-                    }),
-                  }}
-                />
-              }
-              label={<Typography variant="body1">{t("PayPurchaseCheck.airBagCheck")}</Typography>}
-              sx={{
-                margin: 0,
-                width: "100%",
-              }}
-            />
+                      padding: 0,
+                      "&.Mui-checked": {
+                        color: "primary.main",
+                      },
+                      ...(languageText === "ar" && {
+                        marginLeft: "8px",
+                        marginRight: "0",
+                      }),
+                      ...(languageText === "en" && {
+                        marginRight: "8px",
+                        marginLeft: "0",
+                      }),
+                    }}
+                  />
+                }
+                label={<Typography variant="body1">{t("PayPurchaseCheck.airBagCheck")}</Typography>}
+                sx={{
+                  margin: 0,
+                  width: "100%",
+                }}
+              />
 
-            <p style={{ textDecoration: isAirBagCheckChecked ? "none" : "line-through", display: "flex", alignItems: "center", gap: "3px", fontWeight: 700 }}>
-              {airBagCheckPrice} <CurrencyIcon fill="#747a79" style={{ width: "20px", height: "20px" }} />
-            </p>
-          </div>
+              <p style={{ textDecoration: isAirBagCheckChecked ? "none" : "line-through", display: "flex", alignItems: "center", gap: "3px", fontWeight: 700 }}>
+                {airBagCheckPrice} <CurrencyIcon fill="#747a79" style={{ width: "20px", height: "20px" }} />
+              </p>
+            </div>
+          )}
 
           {/* Discount amount */}
           {!!appliedDiscount?.amount && (

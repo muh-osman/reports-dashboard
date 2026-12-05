@@ -20,6 +20,8 @@ const fetchDiscounts = async () => {
 
 const OLD_CAR_YEAR_THRESHOLD = 2009;
 const OLD_CAR_DISCOUNT_PERCENT = 15;
+const PASSENGER_SERVICE_ID = 15;
+const AIRBAG_SERVICE_ID = 22;
 
 function applyDiscount(priceRecord, discountsMap, year) {
   const original = priceRecord.price;
@@ -27,7 +29,9 @@ function applyDiscount(priceRecord, discountsMap, year) {
 
   const hasApiDiscount = config && config.is_active && Number(config.discount_value) !== 0;
 
-  const isOldCar = Number(year) <= OLD_CAR_YEAR_THRESHOLD;
+  // The 15% old-car discount does not apply to فحص المسافر or its airbag add-on.
+  const isOldCar =
+    priceRecord.serviceId !== PASSENGER_SERVICE_ID && priceRecord.serviceId !== AIRBAG_SERVICE_ID && Number(year) <= OLD_CAR_YEAR_THRESHOLD;
 
   let discountPercent = 0;
   let discountUnit = config?.discount_unit ?? "%";

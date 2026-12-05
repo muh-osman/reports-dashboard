@@ -33,11 +33,7 @@ import { toast } from "react-toastify";
 import useGetAllCarModelsApi from "../../API/useGetAllCarModelsApi";
 import useGetAllManufacturerApi from "../../API/useGetAllManufacturerApi";
 import useGetPlanDetailsByYearAndModel from "../../API/useGetPlanDetailsByYearAndModel";
-import useGetPassengerServicesPricesApi from "../../API/useGetPassengerServicesPricesApi";
 // Image
-import A from "../../Assets/Images/1.jpg";
-import B from "../../Assets/Images/2.jpg";
-import C from "../../Assets/Images/3.jpg";
 //
 import logo from "../../Assets/Images/logo.webp";
 
@@ -80,13 +76,6 @@ export default function PlansInGallery() {
   const isFriday = dayjs().day() === 5; // 5 = Friday
   //
   const autoCompleteInputRef = React.useRef(null);
-  // Get Passenger planes Prices
-  const {
-    data: passengerPlanePrices,
-    // fetchStatus: pricesFetchStatus,
-    // isSuccess: isFetchPricesSuccess,
-  } = useGetPassengerServicesPricesApi();
-
   //
   React.useEffect(() => {
     window.scrollTo(0, 0);
@@ -115,11 +104,6 @@ export default function PlansInGallery() {
   const [isSelectPurchaseService, setIsSelectPurchaseService] = React.useState(queryParams.get("purchaseInspection") === "true");
   // مخدوم
   const [checkit, setCheckit] = React.useState(queryParams.get("checkit") === "true");
-  // فحص المسافر
-  const [passengerCheck, setPassengerCheck] = React.useState(queryParams.get("passengerCheck") === "true");
-  // نوع السيارة (سيدان - دفع رباعي - فارهة)
-  const [passenger, setPassenger] = React.useState(null);
-
   // URL Discount
   const [dis, setDis] = React.useState(queryParams.get("dis") === "fifty" || sessionStorage.getItem("dis") === "fifty");
 
@@ -150,29 +134,6 @@ export default function PlansInGallery() {
     );
   };
 
-  // Create a component for checklist items with tooltips
-  const PassengerChecklistItem = ({ checked, text, tooltip }) => {
-    return (
-      <li
-        style={{
-          ...(languageText === "ar" ? { textAlign: "right" } : { textAlign: "left" }),
-        }}
-      >
-        <span
-          style={{
-            ...(languageText === "ar" ? { marginLeft: "6px" } : { marginRight: "6px" }),
-          }}
-          dangerouslySetInnerHTML={{ __html: checked ? TrueIcon : FalseIcon }}
-        ></span>{" "}
-        {text}
-        <Tooltip title={<p style={{ direction: "rtl" }}>{tooltip}</p>} arrow enterTouchDelay={0}>
-          <IconButton>
-            <InfoIcon sx={{ fontSize: "16px" }} />
-          </IconButton>
-        </Tooltip>
-      </li>
-    );
-  };
 
   // Create an array of all checklist items with their tooltips
   const checklistItems = [
@@ -237,73 +198,6 @@ export default function PlansInGallery() {
       tooltip: t("Prices.checklist.items.14.tooltip"),
     },
   ];
-  // Create an array of all Passenger checklist (فحص المسافر) items with their tooltips
-  const PassengerchecklistItems = [
-    {
-      text: t("Prices.passengerChecklist.items.0.text"),
-      tooltip: t("Prices.passengerChecklist.items.0.tooltip"),
-    },
-    {
-      text: t("Prices.passengerChecklist.items.1.text"),
-      tooltip: t("Prices.passengerChecklist.items.1.tooltip"),
-    },
-    {
-      text: t("Prices.passengerChecklist.items.2.text"),
-      tooltip: t("Prices.passengerChecklist.items.2.tooltip"),
-    },
-    {
-      text: t("Prices.passengerChecklist.items.3.text"),
-      tooltip: t("Prices.passengerChecklist.items.3.tooltip"),
-    },
-    {
-      text: t("Prices.passengerChecklist.items.4.text"),
-      tooltip: t("Prices.passengerChecklist.items.4.tooltip"),
-    },
-    {
-      text: t("Prices.passengerChecklist.items.5.text"),
-      tooltip: t("Prices.passengerChecklist.items.5.tooltip"),
-    },
-    {
-      text: t("Prices.passengerChecklist.items.6.text"),
-      tooltip: t("Prices.passengerChecklist.items.6.tooltip"),
-    },
-    {
-      text: t("Prices.passengerChecklist.items.7.text"),
-      tooltip: t("Prices.passengerChecklist.items.7.tooltip"),
-    },
-    {
-      text: t("Prices.passengerChecklist.items.8.text"),
-      tooltip: t("Prices.passengerChecklist.items.8.tooltip"),
-    },
-    {
-      text: t("Prices.passengerChecklist.items.9.text"),
-      tooltip: t("Prices.passengerChecklist.items.9.tooltip"),
-    },
-    {
-      text: t("Prices.passengerChecklist.items.10.text"),
-      tooltip: t("Prices.passengerChecklist.items.10.tooltip"),
-    },
-    {
-      text: t("Prices.passengerChecklist.items.11.text"),
-      tooltip: t("Prices.passengerChecklist.items.11.tooltip"),
-    },
-    {
-      text: t("Prices.passengerChecklist.items.12.text"),
-      tooltip: t("Prices.passengerChecklist.items.12.tooltip"),
-    },
-    {
-      text: t("Prices.passengerChecklist.items.13.text"),
-      tooltip: t("Prices.passengerChecklist.items.13.tooltip"),
-    },
-    {
-      text: t("Prices.passengerChecklist.items.14.text"),
-      tooltip: t("Prices.passengerChecklist.items.14.tooltip"),
-    },
-    {
-      text: t("Prices.passengerChecklist.items.15.text"),
-      tooltip: t("Prices.passengerChecklist.items.15.tooltip"),
-    },
-  ];
 
   // Plans Overlay
   const overlay = React.useRef(null);
@@ -340,17 +234,14 @@ export default function PlansInGallery() {
   const [fullPrice, setFullPrice] = React.useState(0);
   const [basicPrice, setBasicPrice] = React.useState(0);
   const [engainPrice, setEngainPrice] = React.useState(0);
-  const [passengerPrice, setPassengerPrice] = React.useState(0);
 
   const [oldPriceFullPrice, setOldPriceFullPrice] = React.useState(0);
   const [oldPriceBasicPrice, setOldPriceBasicPrice] = React.useState(0);
   const [oldPriceEngainPrice, setOldPriceEngainPrice] = React.useState(0);
-  const [oldPricePassenger, setOldPricePassenger] = React.useState(0);
 
   const [saveFullPrice, setSaveFullPrice] = React.useState(0);
   const [saveBasicPrice, setSaveBasicPrice] = React.useState(0);
   const [saveEngainPrice, setSaveEngainPrice] = React.useState(0);
-  const [savePassengerPrice, setSavePassengerPrice] = React.useState(0);
 
   // Populate state from API response
   // Populate state from API response
@@ -360,7 +251,6 @@ export default function PlansInGallery() {
     const full = prices.find((p) => p.serviceId === 8);
     const basic = prices.find((p) => p.serviceId === 9);
     const engine = prices.find((p) => p.serviceId === 10);
-    const passenger = prices.find((p) => p.serviceId === 15);
 
     const yearNum = Number(selectedYear);
     const isOldYear = yearNum > 0 && yearNum <= 2009; // 2009 or older
@@ -399,9 +289,6 @@ export default function PlansInGallery() {
       setSaveEngainPrice(0);
     }
 
-    setPassengerPrice(Math.floor(passenger?.price ?? 0));
-    setOldPricePassenger(Math.floor(passenger?.original_price ?? 0));
-    setSavePassengerPrice(Math.floor(passenger?.you_save ?? 0));
   }, [prices, selectedYear]); // <-- added selectedYear as a dependency
 
   // CSS ribbon badges
@@ -427,8 +314,7 @@ export default function PlansInGallery() {
     styleEl.innerHTML = `
       .full-Plane-catcher::after,
       .engines-catcher::after,
-      .bascic-catcher::after,
-      .passenger-plans-catcher::after { ${leftRight} }
+      .bascic-catcher::after { ${leftRight} }
 
       .full-Plane-catcher::after       { ${badge(fullPercent)}  }
       .bascic-catcher::after           { ${badge(basicPercent)}  }
@@ -490,43 +376,6 @@ export default function PlansInGallery() {
     };
   }, []);
 
-  // Show Passenger Card
-  const passengerOverlay = React.useRef(null);
-  React.useEffect(() => {
-    if (passenger && passengerCheck) {
-      // overlay.current.style.padding = "16px";
-      passengerOverlay.current.style.gridTemplateRows = "1fr";
-    }
-  }, [passenger]);
-
-  // Car types options array
-  const handleCarTypesChange = (option) => {
-    setPassenger(option);
-  };
-  const carTypes = [
-    { value: "luxury", label: t("Prices.luxury"), image: C },
-    { value: "suv", label: t("Prices.suv"), image: B },
-    { value: "sedan", label: t("Prices.sedan"), image: A },
-  ];
-
-  React.useEffect(() => {
-    // Create a new style element
-    const style = document.createElement("style");
-
-    const discountPercentForPassngerPlans = passengerPlanePrices?.data?.[passenger === "luxury" ? 0 : passenger === "suv" ? 1 : 2]?.discount_percent ?? "0";
-
-    const content = languageText === "ar" ? `خصم ${discountPercentForPassngerPlans}%` : `${discountPercentForPassngerPlans}% Off`;
-
-    style.innerHTML = `
-          .passenger-plans-catcher::after
-          {
-            left: ${languageText === "ar" ? "-50px" : "unset"};
-            right: ${languageText === "ar" ? "unset" : "-50px"};
-            transform: ${languageText === "ar" ? "rotate(315deg)" : "rotate(45deg)"};
-            ${discountPercentForPassngerPlans == 0 ? "content: none;" : `content: "${content}";`}
-          }`;
-    document.head.appendChild(style);
-  }, [languageText, passenger]);
 
   //
   const handleBack = () => {
@@ -573,8 +422,7 @@ export default function PlansInGallery() {
       </Typography>
 
       {/* Select input (car model & year & Search button) */}
-      {!passengerCheck && (
-        <div className={style.box}>
+      <div className={style.box}>
           <Autocomplete
             value={selectedModel}
             dir={languageText === "ar" ? "rtl" : "ltr"}
@@ -672,7 +520,6 @@ export default function PlansInGallery() {
             </IconButton>
           </Box>
         </div>
-      )}
 
       {/* نص "أسعار الفحص" يظهر قبل ظهور الباقات */}
       {!showPlans && (
@@ -712,9 +559,8 @@ export default function PlansInGallery() {
       )}
 
       {/* Plans */}
-      {!passengerCheck && (
         <Box dir={languageText === "ar" ? "rtl" : "ltr"}>
-          <div className="overlay" ref={overlay} style={{ marginBottom: passengerCheck ? 0 : "32px" }}>
+          <div className="overlay" ref={overlay} style={{ marginBottom: "32px" }}>
             <div>
               <div className="title-box">
                 <h2>{t("Prices.chooseTheRightPackage")}</h2>
@@ -846,115 +692,6 @@ export default function PlansInGallery() {
             </div>
           </div>
         </Box>
-      )}
-
-      {/* فحص المسافر الاختيارات */}
-      {passengerCheck && (
-        <Box className={style.label_box} sx={{ marginTop: "32px" }}>
-          {carTypes.map((option) => (
-            <label key={option.value} dir="rtl">
-              <div className={style.image_box} onClick={() => handleCarTypesChange(option.value)}>
-                <img src={option.image} alt={`Option ${option.value}`} />
-              </div>
-              <div className={style.label_text_box}>
-                <input type="radio" name="options" value={option.value} checked={passenger === option.value} onChange={() => handleCarTypesChange(option.value)} required />
-                {option.label}
-              </div>
-            </label>
-          ))}
-        </Box>
-      )}
-
-      {/* فحص المسافر الخطط */}
-      {passengerCheck && (
-        <Box dir={languageText === "ar" ? "rtl" : "ltr"}>
-          <div className="overlay" ref={passengerOverlay}>
-            <div>
-              <div className="title-box">
-                <h2>{t("Prices.chooseThePackage")}</h2>
-              </div>
-              <div className="plane-box plans-in-gallery-box" style={{ gap: "0px important" }}>
-                {/* سيدان - دفع رباعي - فارهة */}
-                <div className="col plane eng-pane dis rounded-3 shadow-sm passenger-plans-catcher" style={{ width: "229px" }}>
-                  <div className="card mb-4 card-price eng">
-                    <div className="card-header py-3">
-                      <h4 className="my-0 fw-normal">
-                        {passenger && passenger === "sedan" && t("Prices.sedan")}
-                        {passenger && passenger === "suv" && t("Prices.suv")}
-                        {passenger && passenger === "luxury" && t("Prices.luxury")}
-                      </h4>
-                    </div>
-
-                    <div className="card-body card-body-in-gallery-box">
-                      <h1 dir="rtl" id="engain-price" className="card-title pricing-card-title">
-                        {passenger && passenger === "sedan" && Math.floor(passengerPlanePrices?.data[2]?.price || 0)}
-                        {passenger && passenger === "suv" && Math.floor(passengerPlanePrices?.data[1]?.price || 0)}
-                        {passenger && passenger === "luxury" && Math.floor(passengerPlanePrices?.data[0]?.price || 0)}
-                        <span dangerouslySetInnerHTML={{ __html: ryalIcon }} />
-                      </h1>
-
-                      {passengerPlanePrices?.data?.[passenger === "luxury" ? 0 : passenger === "suv" ? 1 : 2]?.discount_percent != 0 && (
-                        <h3
-                          dir="rtl"
-                          style={{
-                            marginTop: "-20px",
-                            marginBottom: "12px",
-                            fontSize: 16,
-                            color: "#d32f2f",
-                            textAlign: "center",
-                          }}
-                        >
-                          <span style={{ textDecoration: "line-through" }}>
-                            {Math.floor(passengerPlanePrices?.data?.[passenger === "luxury" ? 0 : passenger === "suv" ? 1 : 2]?.original_price || 0)}
-                          </span>{" "}
-                          <span>
-                            <span
-                              dangerouslySetInnerHTML={{
-                                __html: redRyalIcon,
-                              }}
-                            />
-                          </span>
-                          <span
-                            dir="rtl"
-                            style={{
-                              textDecoration: "none",
-                              color: "#25d366",
-                              backgroundColor: "#dff1d9",
-                              marginRight: 6,
-                              padding: "0 5px",
-                              borderRadius: 2,
-                              fontSize: 16,
-                            }}
-                          >
-                            {t("Prices.save")} {Math.floor(passengerPlanePrices?.data?.[passenger === "luxury" ? 0 : passenger === "suv" ? 1 : 2]?.you_save || 0)}{" "}
-                            <span
-                              dangerouslySetInnerHTML={{
-                                __html: greenRyalIcon,
-                              }}
-                            />
-                          </span>
-                        </h3>
-                      )}
-
-                      <h5>{t("Prices.includesExamination")}:</h5>
-                      <ul className="list-unstyled mt-3 mb-4">
-                        {PassengerchecklistItems.map((item, index) => (
-                          <PassengerChecklistItem
-                            key={index}
-                            checked={true} // All checked
-                            text={item.text}
-                            tooltip={item.tooltip}
-                          />
-                        ))}
-                      </ul>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </Box>
-      )}
     </div>
   );
 }
